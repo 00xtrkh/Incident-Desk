@@ -1,0 +1,18 @@
+\chap{Pièces de recette Postman}{Exécution du 23 novembre 2026 sur le serveur HTTP local et une base H2 temporaire.}
+\begin{center}\includegraphics[width=.94\linewidth,height=.37\textheight,keepaspectratio]{../captures/synthese-postman.png}\end{center}
+\capfig{Figure 3. Vue imprimable du bilan exporté par Postman CLI. Le fichier HTML de synthèse et la transcription du runner sont joints au dépôt.}
+\sub{Deux refus sur la même ressource}
+Pour l’incident 3, la collection teste successivement la lecture par le mauvais employé et la modification par un technicien qui ne traite pas ce dossier. Voici deux lignes de la sortie originale du runner.
+{\footnotesize\begin{verbatim}
+GET http://127.0.0.1:18080/api/incidents/3 [403 Forbidden, 494 B, 29 ms]
+PUT http://127.0.0.1:18080/api/incidents/3/status [403 Forbidden, 494 B, 23 ms]
+\end{verbatim}}
+\sub{Vérification sans authentification}
+\begin{center}\includegraphics[width=.9\linewidth]{../captures/api-401.jpg}\end{center}
+\capfig{Figure 4. Capture du navigateur sur \code{GET /api/profile}, sans en-tête Authorization. Le corps JSON contient le statut 401.}
+Les neuf réponses de sécurité et la fiche résolue sont enregistrées comme exemples dans la collection. Après import dans Postman Desktop, chaque exemple peut être consulté en ouvrant la requête correspondante.
+
+\chap{Du tableau de bord à la fiche}{Vues imprimables des composants React alimentés par les réponses enregistrées pendant la recette.}
+\screen{vue-tableau.png}{Figure 5. Après les deux déclarations de Nora, le tableau de bord compte deux incidents ouverts. L’incident RH d’Omar est absent de sa liste.}
+\screen{vue-fiche.png}{Figure 6. Après la résolution, Nora retrouve le technicien affecté, les deux changements de statut et la note sur le remplacement du cordon de brassage.}
+Les vues HTML jointes conservent la feuille de style de React. Ces figures présentent une mise en page adaptée à l’impression. La démonstration interactive utilise les mêmes pages et appelle l’API en direct.

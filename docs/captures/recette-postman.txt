@@ -1,0 +1,232 @@
+No authorization data found. Please use the `postman login` command.
+Refer:https://learning.postman.com/docs/postman-cli/postman-cli-options/#postman-login
+
+Running your collection...
+postman
+
+Incident Desk | Recette du devoir
+
+Folder 01 · Déclaration des incidents
+Sub-folder Inscrire le premier employé
+
+  POST http://127.0.0.1:18080/auth/register [201 Created, 609 B, 427 ms]
+  Pass  HTTP 201
+  Pass  Rôle attribué par le serveur
+
+Sub-folder Inscrire le second employé
+
+  POST http://127.0.0.1:18080/auth/register [201 Created, 607 B, 168 ms]
+  Pass  HTTP 201
+
+Sub-folder Connexion de Nora
+
+  POST http://127.0.0.1:18080/auth/login [200 OK, 815 B, 395 ms]
+  Pass  HTTP 200
+
+Sub-folder Déclarer les coupures réseau
+
+  POST http://127.0.0.1:18080/api/incidents [201 Created, 693 B, 275 ms]
+  Pass  HTTP 201
+
+Sub-folder Déclarer le courriel suspect
+
+  POST http://127.0.0.1:18080/api/incidents [201 Created, 709 B, 24 ms]
+  Pass  HTTP 201
+
+Sub-folder Connexion d’Omar
+
+  POST http://127.0.0.1:18080/auth/login [200 OK, 813 B, 139 ms]
+  Pass  HTTP 200
+
+Sub-folder Déclarer le problème du portail RH
+
+  POST http://127.0.0.1:18080/api/incidents [201 Created, 694 B, 32 ms]
+  Pass  HTTP 201
+
+Sub-folder Retrouver les deux déclarations de Nora
+
+  GET http://127.0.0.1:18080/api/incidents/my [200 OK, 954 B, 81 ms]
+  Pass  HTTP 200
+  Pass  Deux incidents personnels
+
+Folder 02 · Affectation et traitement
+Sub-folder Connexion de l’administrateur
+
+  POST http://127.0.0.1:18080/auth/login [200 OK, 725 B, 129 ms]
+  Pass  HTTP 200
+
+Sub-folder Consulter tous les incidents
+
+  GET http://127.0.0.1:18080/api/incidents [200 OK, 1.18 KB, 27 ms]
+  Pass  HTTP 200
+  Pass  L’incident d’Omar est visible
+
+Sub-folder Identifier le technicien actif
+
+  GET http://127.0.0.1:18080/api/admin/users [200 OK, 1.29 KB, 25 ms]
+  Pass  HTTP 200
+  Pass  Technicien de démonstration
+
+Sub-folder Affecter la panne réseau à Lina
+
+  PUT http://127.0.0.1:18080/api/incidents/1/assign/3 [200 OK, 715 B, 110 ms]
+  Pass  HTTP 200
+  Pass  Affaire affectée
+
+Sub-folder Connexion de Lina
+
+  POST http://127.0.0.1:18080/auth/login [200 OK, 732 B, 127 ms]
+  Pass  HTTP 200
+
+Sub-folder Consulter la file affectée
+
+  GET http://127.0.0.1:18080/api/incidents/assigned [200 OK, 714 B, 29 ms]
+  Pass  HTTP 200
+  Pass  La panne apparaît dans la file
+
+Sub-folder Commencer le diagnostic
+
+  PUT http://127.0.0.1:18080/api/incidents/1/status [200 OK, 722 B, 58 ms]
+  Pass  HTTP 200
+  Pass  État enregistré
+
+Sub-folder Résoudre la panne
+
+  PUT http://127.0.0.1:18080/api/incidents/1/status [200 OK, 719 B, 15 ms]
+  Pass  HTTP 200
+  Pass  État enregistré
+
+Sub-folder Ajouter la note d’intervention
+
+  POST http://127.0.0.1:18080/api/incidents/1/comments [201 Created, 613 B, 47 ms]
+  Pass  HTTP 201
+
+Sub-folder Reconnexion de Nora
+
+  POST http://127.0.0.1:18080/auth/login [200 OK, 815 B, 102 ms]
+  Pass  HTTP 200
+
+Sub-folder Vérifier la résolution et les quatre événements
+
+  GET http://127.0.0.1:18080/api/incidents/1 [200 OK, 1.5 KB, 47 ms]
+  Pass  HTTP 200
+  Pass  Historique et note visibles
+
+Folder 03 · Contrôles de sécurité
+Sub-folder S01 · API sans JWT
+
+  GET http://127.0.0.1:18080/api/profile [401 Unauthorized, 508 B, 6 ms]
+  Pass  HTTP 401
+  Pass  Enveloppe d’erreur JSON
+
+Sub-folder S02 · JWT invalide
+
+  GET http://127.0.0.1:18080/api/profile [401 Unauthorized, 508 B, 5 ms]
+  Pass  HTTP 401
+  Pass  Enveloppe d’erreur JSON
+
+Sub-folder S04 · Route ADMIN depuis un compte EMPLOYEE
+
+  GET http://127.0.0.1:18080/api/admin/users [403 Forbidden, 470 B, 10 ms]
+  Pass  HTTP 403
+  Pass  Enveloppe d’erreur JSON
+
+Sub-folder S05 · Incident appartenant à un autre employé
+
+  GET http://127.0.0.1:18080/api/incidents/3 [403 Forbidden, 494 B, 29 ms]
+  Pass  HTTP 403
+  Pass  Enveloppe d’erreur JSON
+
+Sub-folder S06 · Mise à jour hors affectation
+
+  PUT http://127.0.0.1:18080/api/incidents/3/status [403 Forbidden, 494 B, 23 ms]
+  Pass  HTTP 403
+  Pass  Enveloppe d’erreur JSON
+
+Sub-folder Désactiver Omar
+
+  PUT http://127.0.0.1:18080/api/admin/users/6/disable [200 OK, 600 B, 24 ms]
+  Pass  HTTP 200
+
+Sub-folder S07 · Connexion du compte désactivé
+
+  POST http://127.0.0.1:18080/auth/login [401 Unauthorized, 511 B, 22 ms]
+  Pass  HTTP 401
+  Pass  Enveloppe d’erreur JSON
+
+Sub-folder Ancien JWT du compte désactivé
+
+  GET http://127.0.0.1:18080/api/profile [401 Unauthorized, 508 B, 9 ms]
+  Pass  HTTP 401
+  Pass  Enveloppe d’erreur JSON
+
+Sub-folder Réactiver Omar
+
+  PUT http://127.0.0.1:18080/api/admin/users/6/enable [200 OK, 599 B, 35 ms]
+  Pass  HTTP 200
+
+Sub-folder S08 · Adresse déjà inscrite
+
+  POST http://127.0.0.1:18080/auth/register [409 Conflict, 493 B, 17 ms]
+  Pass  HTTP 409
+  Pass  Enveloppe d’erreur JSON
+
+Sub-folder S09 · Déclaration incomplète
+
+  POST http://127.0.0.1:18080/api/incidents [400 Bad Request, 557 B, 47 ms]
+  Pass  HTTP 400
+  Pass  Enveloppe d’erreur JSON
+  Pass  Champs identifiés
+
+Sub-folder Clôturer le dossier
+
+  PUT http://127.0.0.1:18080/api/incidents/1/status [200 OK, 717 B, 41 ms]
+  Pass  HTTP 200
+
+Sub-folder Vérifier le verrou de clôture
+
+  PUT http://127.0.0.1:18080/api/incidents/1/status [409 Conflict, 488 B, 17 ms]
+  Pass  HTTP 409
+  Pass  Enveloppe d’erreur JSON
+
+Folder 04 · Expiration réelle
+Sub-folder Émettre le jeton témoin
+
+  POST http://127.0.0.1:18080/auth/login [200 OK, 815 B, 109 ms]
+  Pass  HTTP 200
+
+Sub-folder Contrôle témoin avant expiration
+
+  GET http://127.0.0.1:18080/api/profile [200 OK, 601 B, 24 ms]
+  Pass  HTTP 200
+
+Sub-folder S03 · Même JWT après expiration
+
+  GET http://127.0.0.1:18080/api/profile [401 Unauthorized, 508 B, 35 ms]
+  Pass  HTTP 401
+  Pass  Enveloppe d’erreur JSON
+Generating run report [html]...
+Saving run report [html]...
+Report created successfully! Saved to: /home/ironroot/Documents/ENSET/S5/security-app/Devoir1: Authentification et autorisation avec  Spring Security, JWT et React/incident-desk/postman/results/postman.html
+
+----------------------------------------------------------------------
+|                         |            executed |             failed |
+--------------------------+---------------------+---------------------
+|              iterations |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|                requests |                  35 |                  0 |
+--------------------------+---------------------+---------------------
+|            test-scripts |                  35 |                  0 |
+--------------------------+---------------------+---------------------
+|      prerequest-scripts |                   2 |                  0 |
+--------------------------+---------------------+---------------------
+|              assertions |                  56 |                  0 |
+----------------------------------------------------------------------
+| total run duration: 1 m 4.5s                                       |
+----------------------------------------------------------------------
+| total data received: 9.19 KB (approx)                              |
+----------------------------------------------------------------------
+| average response time: 77 ms [min: 5 ms, max: 427 ms, s.d.: 99 ms] |
+----------------------------------------------------------------------
+Postman credentials are required for publishing run details to Postman cloud.
+Please specify it by using the `postman login` command

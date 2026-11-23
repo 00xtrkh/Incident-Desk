@@ -1,0 +1,125 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Fiche après résolution · Vue de recette</title><style>:root {
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  color: #203734;
+  background: #f5f6f2;
+  --ink: #183c36;
+  --green: #186553;
+  --line: #dce2da;
+  --muted: #5b6c66;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--green); text-underline-offset: 3px; }
+button, input, textarea, select { font: inherit; }
+button, .primary { display: inline-flex; justify-content: center; align-items: center; gap: 7px; border: 1px solid #bdcbc0; border-radius: 7px; padding: 9px 14px; background: white; color: var(--ink); font-weight: 650; text-decoration: none; cursor: pointer; }
+.primary { background: var(--green); border-color: var(--green); color: white; }
+button:hover, .primary:hover { filter: brightness(.94); }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 3px solid #d28226; outline-offset: 3px; }
+.shell { display: grid; grid-template-columns: 225px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { display: flex; flex-direction: column; background: #153d36; color: white; padding: 30px 16px 20px; }
+.brandlink { text-decoration: none; color: inherit; margin: 0 8px 42px; }
+.brand { display: inline-flex; align-items: center; gap: 11px; font-size: 22px; font-weight: 720; letter-spacing: -.8px; }
+.mark { display: inline-grid; place-content: center; grid-auto-flow: column; align-items: center; width: 34px; height: 34px; border-radius: 8px; background: #c5eeb8; color: #164437; font-family: Georgia, serif; font-style: italic; font-size: 27px; }
+.mark span { font: 24px Georgia, serif; }
+nav { display: grid; gap: 6px; }
+nav a { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 6px; color: #d4e3d9; font-size: 14px; font-weight: 560; text-decoration: none; }
+nav a.active, nav a:hover { color: white; background: #2c574c; }
+nav i { font: 20px/1 sans-serif; width: 19px; text-align: center; }
+.account { margin: auto 7px 0; padding-top: 20px; border-top: 1px solid #416559; }
+.account b, .account small { display: block; }
+.account small { color: #ccded2; margin: 4px 0 14px; }
+.account button { background: transparent; border-color: #6c8c7e; color: white; font-size: 12px; }
+.topbar { height: 64px; background: white; border-bottom: 1px solid var(--line); padding: 0 clamp(20px,4vw,55px); display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 13px; }
+.role { display: inline-flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; background: #4a8864; border-radius: 50%; }
+.work main { max-width: 1500px; margin: auto; padding: 38px clamp(20px,4vw,55px) 54px; }
+h1, h2, p { margin-top: 0; }
+h1 { font-size: clamp(29px,3.1vw,44px); line-height: 1.1; letter-spacing: -.055em; margin-bottom: 8px; color: var(--ink); overflow-wrap: anywhere; }
+h2 { font-size: 18px; font-weight: 680; letter-spacing: -.035em; color: var(--ink); margin-bottom: 16px; }
+.page-title, .headingline, .panelhead { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.page-title { margin: 0 0 26px; }
+.page-title p, .authcard > p, .muted { color: var(--muted); line-height: 1.6; margin-bottom: 0; }
+.page-title .primary { white-space: nowrap; font-size: 14px; }
+.panel, .metric, .authcard { border: 1px solid var(--line); border-radius: 12px; background: white; }
+.panel { margin-bottom: 20px; padding: 23px; }
+.flush { padding: 0; overflow: hidden; }
+.panelhead { padding: 21px 23px 15px; }
+.panelhead h2, .headingline h2 { margin: 0; }
+.panelhead a, .back { font-size: 13px; font-weight: 650; }
+.metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+.metric { display: flex; flex-direction: column; gap: 12px; padding: 18px 21px; }
+.metric:first-child { background: #e5f1df; border-color: #c6dbc0; }
+.metric span { font-size: 13px; color: #51645a; font-weight: 600; }
+.metric strong { font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+th { background: #f7f8f4; color: var(--muted); font-size: 12px; font-weight: 600; }
+td, th { padding: 12px 16px; border-top: 1px solid var(--line); }
+td:first-child, th:first-child { padding-left: 23px; }
+td small, .note small, .history small { display: block; font-size: 11px; color: var(--muted); }
+.rowlink { display: block; color: var(--ink); font-weight: 620; text-decoration: none; margin-top: 4px; }
+.rowlink:hover { text-decoration: underline; }
+.badge { display: inline-block; padding: 4px 9px; border-radius: 5px; font-size: 12px; font-weight: 650; white-space: nowrap; background: #edf0ed; color: #41564a; }
+.HIGH { background: #fff1cc; color: #795312; }
+.CRITICAL { background: #ffe3db; color: #9c3b29; }
+.MEDIUM, .ASSIGNED { background: #eeeaf8; color: #614c89; }
+.OPEN { background: #e4effb; color: #305f83; }
+.IN_PROGRESS { background: #fbecd1; color: #805415; }
+.RESOLVED { background: #dcf0df; color: #275d40; }
+.date { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.distribution { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; font-size: 13px; }
+.distribution > div > div:first-child { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.track { border-radius: 4px; height: 6px; background: #eef1eb; overflow: hidden; }
+.track span { display: block; height: 100%; background: #7d9f94; }
+.track .MEDIUM { background: #9688b6; }.track .HIGH { background: #c79b48; }.track .CRITICAL { background: #cb765a; }
+form, label { display: grid; gap: 8px; }
+form { gap: 18px; }
+label { font-weight: 600; font-size: 13px; color: #445b50; }
+input, select, textarea { background: white; border: 1px solid #c9d2c9; border-radius: 6px; padding: 10px 12px; color: var(--ink); min-width: 0; width: 100%; }
+textarea { resize: vertical; }
+form button { justify-self: start; }
+.filters, .actions, .controls, .controls form { display: flex; align-items: flex-end; gap: 15px; flex-wrap: wrap; }
+.filters { padding: 18px 23px; }.filters label:first-child { flex: 1; }
+.actions { align-items: center; }
+.formpanel { max-width: 760px; }
+.pair, .profilegrid, .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.profilegrid { align-items: start; }
+.auth { min-height: 100vh; display: grid; place-items: center; background: #eaf0e6; padding: 22px; }
+.authcard { max-width: 445px; width: 100%; padding: clamp(24px,4vw,44px); box-shadow: 0 16px 60px #27422c0e; }
+.authcard .brand { margin-bottom: 37px; }.authcard h1 { font-size: 36px; }
+.authcard form { margin-top: 25px; }.authcard .primary { width: 100%; }
+.authcard footer { margin-top: 23px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; }
+.feedback { padding: 12px 15px; background: #e1f0dd; color: #245536; border-radius: 6px; margin: 10px 0; }
+.error { background: #fbe6df; color: #853f31; }
+.empty { padding: 24px; margin: 0; color: var(--muted); }
+.back { display: inline-block; margin-bottom: 20px; }
+.details { display: grid; grid-template-columns: 1.65fr 1fr; gap: 18px; align-items: start; }
+.facts { padding-top: 15px; border-top: 1px solid var(--line); margin: 16px 0 0; }
+dt, .history span { font-size: 12px; color: var(--muted); }
+dd { margin: 4px 0 0; font-size: 14px; }
+.bodytext { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; margin: 15px 0; }
+.history ol { list-style: none; margin: 0; padding: 0 0 0 9px; }
+.history li { position: relative; display: grid; gap: 5px; border-left: 1px solid #c9d9ca; padding: 0 0 22px 17px; }
+.history li:last-child { padding-bottom: 0; }
+.history li::before { content: ''; position: absolute; top: 3px; left: -4px; width: 7px; height: 7px; border-radius: 50%; background: #55866c; }
+.history b { font-size: 14px; }
+.note { background: #f4f7f0; border-radius: 7px; padding: 13px; margin: 12px 0; }
+.note .bodytext { margin: 9px 0 0; }
+@media(max-width: 900px) {
+  .shell { grid-template-columns: 180px minmax(0,1fr); }
+  .sidebar { padding-left: 9px; padding-right: 9px; }
+  .metrics, .distribution { grid-template-columns: repeat(2,1fr); }
+  .details, .profilegrid { grid-template-columns: 1fr; }
+}
+@media(max-width: 670px) {
+  .shell { display: block; }.sidebar { padding: 14px 16px; }
+  .brandlink { margin: 0 0 12px; }.sidebar nav { display: flex; flex-wrap: wrap; }
+  nav a { padding: 6px 8px; font-size: 12px; }nav i { display: none; }
+  .account { margin: 12px 0 0; padding-top: 8px; display: flex; align-items: center; gap: 8px; }
+  .account small { margin: 0; }.account button { margin-left: auto; padding: 5px 8px; }
+  .topbar { height: 40px; }.work main { padding-top: 23px; }.page-title { align-items: flex-start; flex-direction: column; }
+  .pair { grid-template-columns: 1fr; }.metric { padding: 14px; }td,th { padding: 10px; }
+}
+</style><body><div class="shell"><aside class="sidebar"><a tabindex="-1" aria-disabled="true" class="brandlink"  data-discover="true"><span class="brand"><b class="mark" aria-hidden="true">i<span>/</span></b>Incident Desk</span></a><nav aria-label="Navigation principale"><a tabindex="-1" aria-disabled="true" class=""  data-discover="true"><i aria-hidden="true">▦</i>Tableau de bord</a><a tabindex="-1" aria-disabled="true" class=""  data-discover="true"><i aria-hidden="true">▤</i>Mes incidents</a><a tabindex="-1" aria-disabled="true" class=""  data-discover="true"><i aria-hidden="true">＋</i>Déclarer un incident</a><a tabindex="-1" aria-disabled="true" class=""  data-discover="true"><i aria-hidden="true">◎</i>Mon profil</a></nav><div class="account"><b>Nora El Fassi</b><small>Employé</small><button disabled>Déconnexion</button></div></aside><div class="work"><div class="topbar"><span>Centre de suivi</span><span class="role"><span class="dot"></span>Espace employé</span></div><main><a tabindex="-1" aria-disabled="true" class="back"  data-discover="true">← Liste des incidents</a><header class="page-title"><div><h1>Coupures réseau en salle B12</h1><p>INC-0001 · Réseau</p></div></header><div class="details"><div><section class="panel"><div class="headingline"><h2>Fiche de l’incident</h2><span class="badge RESOLVED">Résolu</span></div><p class="bodytext">La liaison filaire se coupe sur deux postes de la salle B12 depuis ce matin.</p><dl class="facts"><div><dt>Déclaré par</dt><dd>Nora El Fassi</dd></div><div><dt>Technicien</dt><dd>Lina Berrada</dd></div><div><dt>Priorité</dt><dd><span class="badge HIGH">Haute</span></dd></div><div><dt>Création</dt><dd>23/11/2026 09:45</dd></div></dl></section><section class="panel"><h2>Notes de traitement</h2><article class="note"><strong>Lina Berrada</strong><small>23/11/2026 09:46</small><p class="bodytext">Cordon de brassage remplacé. La liaison est stable sur les deux postes.</p></article></section></div><section class="panel history"><h2>Historique</h2><ol><li><small>23/11/2026 09:45</small><b>Incident déclaré</b><span>Nora El Fassi</span></li><li><small>23/11/2026 09:46</small><b>Affecté à Lina Berrada</b><span>Administration</span></li><li><small>23/11/2026 09:46</small><b>OPEN → IN_PROGRESS</b><span>Lina Berrada</span></li><li><small>23/11/2026 09:46</small><b>IN_PROGRESS → RESOLVED</b><span>Lina Berrada</span></li></ol></section></div></main></div></div></body></html>

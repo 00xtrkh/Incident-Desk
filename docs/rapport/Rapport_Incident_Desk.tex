@@ -1,0 +1,171 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,geometry,graphicx,booktabs,tabularx,array,xcolor,fancyhdr,hyperref}
+\geometry{left=24mm,right=24mm,top=26mm,bottom=25mm,headheight=15pt}
+\definecolor{pin}{HTML}{194B40}
+\definecolor{gris}{HTML}{485951}
+\definecolor{trait}{HTML}{C4D5C6}
+\hypersetup{colorlinks=true,linkcolor=pin,urlcolor=pin,pdftitle={Incident Desk - Authentification et autorisation},pdfauthor={Tarik Khoumri}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.35}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{gris}ENSET Mohammedia}
+\fancyhead[R]{\small\sffamily\color{gris}Sécurité des systèmes distribués}
+\fancyfoot[L]{\small\sffamily\color{gris}Tarik Khoumri \quad / \quad Incident Desk}
+\fancyfoot[R]{\small\sffamily\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newcommand{\chap}[2]{\clearpage\phantomsection\addcontentsline{toc}{section}{#1}\vspace*{2mm}{\color{pin}\sffamily\bfseries\fontsize{23}{26}\selectfont #1\par}\vspace{2mm}{\color{gris}\itshape #2\par}\vspace{3mm}}
+\newcommand{\sub}[1]{\par\vspace{3mm}{\large\sffamily\bfseries\color{pin}#1\par}\vspace{0.5mm}}
+\newcommand{\capfig}[1]{{\small\color{gris}#1\par}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\screen}[2]{\begin{center}\includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{../captures/#1}\end{center}\capfig{#2}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+{\sffamily\bfseries\large\color{pin}ENSET MOHAMMEDIA}\par
+{\sffamily École Normale Supérieure de l’Enseignement Technique}\par
+\vspace{3mm}{\color{trait}\rule{\linewidth}{0.8pt}}
+\vspace*{25mm}
+{\sffamily\bfseries\color{pin}RAPPORT DE DEVOIR D’APPLICATION}\par
+\vspace{6mm}
+{\fontsize{41}{46}\selectfont\bfseries Incident Desk\par}
+\vspace{2mm}
+{\LARGE Authentification et autorisation avec\\[2mm] Spring Security, JWT et React\par}
+\vspace{8mm}
+{\large Déclaration et suivi des incidents informatiques\\ dans une entreprise\par}
+\vfill
+{\color{trait}\rule{\linewidth}{0.8pt}}
+\begin{tabular}{@{}L{38mm}l@{}}
+\textcolor{gris}{Étudiant} & \textbf{Tarik Khoumri}\\
+\textcolor{gris}{Encadrant} & Pr. Abdelmajid BOUSSELHAM\\
+\textcolor{gris}{Module} & Sécurité des systèmes distribués\\
+\textcolor{gris}{Année universitaire} & 2026--2027\\
+\end{tabular}
+\vspace*{10mm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\chap{Objet du devoir}{Du signalement d’une panne à la vérification de sa résolution.}
+Un employé signale que deux postes de la salle B12 perdent leur connexion. Il doit pouvoir suivre la réparation et lire la note du technicien. Son collègue, qui dispose lui aussi d’un compte valide, ne doit pas pouvoir ouvrir ce dossier en saisissant directement son numéro dans une URL. Cette situation guide la conception de l’application.
+
+\sub{Trois acteurs, trois périmètres}
+\begin{tabularx}{\linewidth}{@{}L{26mm}YY@{}}\toprule
+\textbf{Acteur} & \textbf{Dossiers visibles} & \textbf{Actions principales}\\ \midrule
+Employé & Ses propres déclarations & Déclarer, consulter une fiche et son suivi.\\
+Technicien & Les dossiers qui lui sont affectés & Mettre à jour le statut et consigner une intervention.\\
+Administrateur & Tous les incidents & Affecter, suivre les statistiques et gérer l’accès des utilisateurs.\\ \bottomrule
+\end{tabularx}
+Chaque acteur peut consulter son profil, modifier son nom ou son adresse e-mail et changer son mot de passe. L’inscription publique attribue le rôle employé. Les rôles techniques et administratifs sont initialisés dans le profil de démonstration.
+
+\sub{Parcours retenu pour la recette}
+Deux employés déclarent respectivement deux incidents et un incident. L’administrateur affecte la panne réseau à Lina Berrada. Lina lance le diagnostic, résout la panne et ajoute sa note. Enfin, le premier employé se reconnecte et consulte la fiche. Les deux listes personnelles et la file du technicien permettent de vérifier le périmètre de lecture à chaque étape.
+
+\sub{Repères de lecture}
+La conception est présentée aux pages \pageref{sec:arch} et \pageref{sec:data}. Les pages \pageref{sec:security} et \pageref{sec:rules} détaillent les décisions d’accès et le traitement des incidents. La recette commence page \pageref{sec:tests}. La dernière page rassemble la procédure de reproduction et les références.
+
+\chap{Architecture générale}{Une même API pour l’interface React et pour la collection Postman.}\label{sec:arch}
+\begin{center}\includegraphics[width=\linewidth]{../diagrammes/architecture.pdf}\end{center}
+\capfig{Figure 1. Trajet d’une requête protégée, de son émission à la persistance.}
+
+\sub{De l’en-tête HTTP au service métier}
+React utilise Axios pour envoyer du JSON au serveur. Pour une requête protégée, un intercepteur ajoute \code{Authorization: Bearer <JWT>}. Le filtre Spring vérifie le jeton et recharge le compte. Le contrôleur reçoit ensuite l’identité authentifiée et un objet d’entrée validé. Le service vérifie les droits sur l’incident avant de lire ou d’écrire en base.
+
+\sub{Exécution locale}
+Le backend utilise Java 21 et Spring Boot 3.5.14. Le frontend utilise React et Vite sur le port 5173. H2 en mode fichier conserve les dossiers entre deux démonstrations. La recette Postman lance une instance distincte sur le port 18080 avec une base en mémoire. Ainsi, répéter la recette préserve les dossiers utilisés pour la présentation.
+
+\chap{Modèle de données}{Deux relations vers l’utilisateur pour distinguer le déclarant de l’intervenant.}\label{sec:data}
+\begin{center}\includegraphics[width=\linewidth]{../diagrammes/entites.pdf}\end{center}
+\capfig{Figure 2. Les flèches partent de la table qui porte la clé étrangère. Dans le sens inverse, une ligne cible peut être référencée par zéro à plusieurs lignes sources.}
+
+\sub{Relations JPA et chargement}
+Chaque \code{Incident} porte deux associations \code{@ManyToOne} vers \code{User}. Le déclarant est obligatoire. Le technicien est facultatif à la création. Les événements et les notes ont chacun un auteur et appartiennent à un incident. Une liste inverse \code{@OneToMany} permettrait de naviguer d’un utilisateur vers tous ses dossiers. Les recherches du projet passent directement par des méthodes de dépôt filtrées par identifiant.
+
+J’ai choisi \code{LAZY} pour les associations. \code{EAGER} demanderait leur chargement systématique. Les écrans de liste récupèrent le déclarant et le technicien en une lecture planifiée avec \code{@EntityGraph}. La fiche détaillée charge ensuite ses notes et ses événements, dans l’ordre chronologique. Des objets de réponse dédiés évitent de sérialiser le mot de passe et de parcourir les relations en boucle [1].
+
+\chap{Authentifier et autoriser}{Une identité valide, un rôle autorisé, puis un contrôle sur le dossier demandé.}\label{sec:security}
+\sub{Contenu et durée de vie du JWT}
+Un \emph{claim} est une information portée par le jeton. À la connexion, le serveur vérifie le mot de passe avec BCrypt. Il signe ensuite les claims avec HMAC-SHA-256. La clé reste côté serveur. Le contenu d’un JWT signé peut être lu par son détenteur [2, 3].
+
+\begin{tabularx}{\linewidth}{@{}L{31mm}Y@{}}\toprule
+\textbf{Claim} & \textbf{Utilisation dans Incident Desk}\\ \midrule
+\code{sub}, \code{uid} & Adresse e-mail et identifiant stable pour retrouver le compte.\\
+\code{role} & Rôle ajouté à l’émission puis comparé au rôle conservé en base.\\
+\code{iat}, \code{exp} & Instant d’émission et échéance. Durée de cinq minutes par défaut.\\
+\code{iss}, \code{ver} & Émetteur attendu et version du compte pour invalider les anciens jetons.\\ \bottomrule
+\end{tabularx}
+
+\sub{Contrôles successifs}
+Le filtre lit les claims après vérification de la signature, de l’émetteur et de l’expiration. Il exige l’algorithme HS256 et un compte actif. L’application utilise \code{STATELESS}. Elle reconstruit le contexte de sécurité à chaque requête. CORS autorise l’origine React configurée. La console H2 est disponible dans le profil local de démonstration.
+
+Les routes \code{/api/admin/**} exigent le rôle \code{ADMIN}. Les annotations \code{@PreAuthorize} s’appuient sur \code{@EnableMethodSecurity}. Par exemple, \code{hasRole('TECHNICIAN')} vérifie l’autorité \code{ROLE\_TECHNICIAN}. Le contrôleur reçoit le principal avec \code{@AuthenticationPrincipal}. Pour lire le détail, le service compare son identifiant à celui du déclarant ou du technicien selon son rôle [4].
+
+\sub{Session du navigateur}
+Le JWT est conservé dans \code{sessionStorage}. Les composants \code{ProtectedRoute} et \code{RoleRoute} contrôlent la navigation. Lorsqu’un appel protégé reçoit un 401 pour le jeton courant, l’intercepteur de réponse efface la session, redirige vers la connexion et affiche le message d’expiration. Un refus 403 laisse la session ouverte [5].
+
+\chap{Traitement et qualité des entrées}{Le dossier réseau sert à vérifier les règles appliquées à chaque écriture.}\label{sec:rules}
+\sub{Affecter puis traiter}
+La création initialise le statut à \code{OPEN}. L’affectation renseigne le technicien et produit un événement horodaté. Elle laisse le dossier ouvert pour permettre le passage direct \code{OPEN} vers \code{IN\_PROGRESS} demandé dans le scénario. L’état intermédiaire \code{ASSIGNED} peut être choisi après l’affectation. La résolution peut encore être accompagnée d’une note. Une fois le dossier clôturé, le serveur refuse toute nouvelle transition.
+
+\begin{tabularx}{\linewidth}{@{}L{36mm}Y@{}}\toprule
+\textbf{Action} & \textbf{Effet observé sur la fiche}\\ \midrule
+Déclaration & Premier événement, auteur enregistré, aucun technicien.\\
+Affectation & Le nom du technicien apparaît dans la fiche et dans l’historique.\\
+Prise en charge & Le passage à \code{IN\_PROGRESS} inscrit l’ancien et le nouveau statut.\\
+Résolution & Le dossier passe à \code{RESOLVED}. La note indique la réparation réalisée.\\
+Clôture & Le passage de \code{CLOSED} à \code{IN\_PROGRESS} reçoit un 409.\\ \bottomrule
+\end{tabularx}
+
+\sub{Validation et profil}
+Le contrôleur applique \code{@Valid} aux entrées. \code{@NotBlank} rejette les chaînes vides, \code{@Email} vérifie le format d’adresse, \code{@Size} borne les longueurs et \code{@NotNull} impose la priorité et la catégorie. Les champs inconnus sont rejetés. Un formulaire d’inscription contenant \code{role} reçoit donc un 400. Le mot de passe compte au moins dix caractères et au plus 72 octets avant encodage BCrypt [3, 6].
+
+Le changement de mot de passe requiert l’ancien mot de passe, le nouveau et sa confirmation. Le serveur vérifie les deux conditions avant l’écriture et invalide les JWT déjà émis. Une adresse modifiée entraîne aussi un nouveau jeton. L’unicité de l’e-mail est garantie en base.
+
+\sub{Cohérence et erreurs}
+Le service écrit chaque transition et son événement dans la même transaction. Un verrou d’écriture sur l’incident sérialise deux modifications concurrentes. \code{@RestControllerAdvice} et \code{@ExceptionHandler} produisent des réponses JSON stables. Le filtre de sécurité fournit le même format pour les refus avant le contrôleur.
+
+\chap{Résultats de la recette}{Les réponses HTTP ci-dessous proviennent d’une exécution locale de la collection Postman.}\label{sec:tests}
+\begin{tabularx}{\linewidth}{@{}L{9mm}YL{14mm}L{40mm}@{}}\toprule
+\textbf{Cas} & \textbf{Requête ou situation} & \textbf{HTTP} & \textbf{Observation}\\ \midrule
+S01 & Consulter le profil sans JWT & 401 & Identité requise.\\
+S02 & Présenter un jeton invalide & 401 & Jeton refusé.\\
+S03 & Relire le profil avec le même JWT après son échéance & 401 & Témoin avant échéance à 200.\\
+S04 & Lister les comptes avec le JWT employé & 403 & Rôle insuffisant.\\
+S05 & Ouvrir l’incident du second employé & 403 & Propriétaire différent.\\
+S06 & Modifier un incident hors affectation & 403 & Technicien sans droit sur ce dossier.\\
+S07 & Se connecter avec un compte désactivé & 401 & Connexion refusée.\\
+S08 & Réutiliser un e-mail à l’inscription & 409 & Adresse déjà enregistrée.\\
+S09 & Omettre la priorité et laisser le titre et la description vides & 400 & Les trois champs sont signalés.\\ \bottomrule
+\end{tabularx}
+
+\sub{Lecture des résultats}
+Le runner a exécuté \textbf{35 requêtes et validé 56 assertions}. Ces assertions portent sur les statuts HTTP, mais aussi sur le rôle attribué, les listes retournées, les quatre événements et la note visible par l’employé. Un 403 constitue un succès de test lorsque l’accès devait être interdit. Un 404 est réservé à une ressource introuvable. Un 400 signale une entrée invalide. Le 409 représente un conflit avec l’état actuel des données.
+
+La suite Spring vérifie ces comportements avec les filtres de sécurité et une base H2. \textbf{Douze tests d’intégration ont réussi}. Elle vérifie aussi l’invalidation de l’ancien JWT après réactivation du compte et après modification de l’e-mail ou du mot de passe.
+
+\input{preuves.tex}
+
+\chap{Reproduction et bilan}{Relancer le dossier avec les mêmes rôles et observer les décisions du serveur.}
+\sub{Démonstration}
+Depuis le dépôt, \code{./scripts/demo.sh} démarre l’API et React. Le README fournit les comptes du profil de démonstration. \code{./scripts/recette.sh} exécute la collection dans une base temporaire, recueille les réponses HTTP et exporte un rapport HTML Postman. Le test d’expiration est placé en dernier et utilise le même jeton avant et après son échéance [7].
+
+\sub{Limites et prolongement}
+Le projet retient un access token court. La déconnexion efface la copie du navigateur. Un jeton déjà copié demeure valable jusqu’à son expiration, sauf si le compte change de version ou est désactivé. Une extension par refresh token permettrait d’obtenir un nouvel access token sans ressaisir le mot de passe. Ce second jeton aurait une durée plus longue et serait présenté uniquement à un endpoint de renouvellement. Sa rotation et sa révocation lors de la déconnexion seraient alors nécessaires dans la conception retenue [8].
+
+Le contrôle le plus révélateur reste celui de la fiche d’un autre employé. Le serveur reçoit une requête correctement authentifiée, retrouve un incident existant et la refuse quand même. La séparation entre identité, rôle et propriété du dossier répond ainsi à l’objectif central du devoir.
+
+\sub{Références}
+{\small
+[1] Jakarta EE. \href{https://jakarta.ee/specifications/webprofile/10/apidocs/jakarta/persistence/ManyToOne.html}{Jakarta Persistence, association ManyToOne et stratégie de chargement}.\par
+[2] M. Jones, J. Bradley, N. Sakimura. \href{https://datatracker.ietf.org/doc/html/rfc7519}{JSON Web Token (JWT), RFC 7519}, 2015, § 4.1.\par
+[3] Spring Security. \href{https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html}{Password Storage}, section BCrypt.\par
+[4] Spring Security. \href{https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html}{Method Security}, annotations et autorités.\par
+[5] Axios. \href{https://axios-http.com/docs/interceptors}{Interceptors}, intercepteurs de requête et de réponse.\par
+[6] Spring Framework. \href{https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html}{Validation des arguments dans Spring MVC}.\par
+[7] Postman. \href{https://learning.postman.com/docs/postman-cli/postman-cli-reporters}{Generate collection run reports using the Postman CLI}.\par
+[8] D. Hardt. \href{https://datatracker.ietf.org/doc/html/rfc6749}{The OAuth 2.0 Authorization Framework, RFC 6749}, 2012, § 1.5 et 6.\par}
+\end{document}
