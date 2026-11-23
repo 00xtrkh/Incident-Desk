@@ -834,6 +834,41 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "Réponse locale · 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokenA}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/incidents/{{incidentA}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "incidents",
+                    "{{incidentA}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"incident\": {\n    \"id\": 1,\n    \"title\": \"Coupures réseau en salle B12\",\n    \"category\": \"NETWORK\",\n    \"priority\": \"HIGH\",\n    \"status\": \"RESOLVED\",\n    \"createdAt\": \"2026-11-23T09:45:59.183087Z\",\n    \"updatedAt\": \"2026-11-23T09:46:00.475690Z\",\n    \"createdBy\": {\n      \"id\": 5,\n      \"fullName\": \"Nora El Fassi\"\n    },\n    \"assignedTo\": {\n      \"id\": 3,\n      \"fullName\": \"Lina Berrada\"\n    }\n  },\n  \"description\": \"La liaison filaire se coupe sur deux postes de la salle B12 depuis ce matin.\",\n  \"history\": [\n    {\n      \"id\": 1,\n      \"createdAt\": \"2026-11-23T09:45:59.188970Z\",\n      \"author\": {\n        \"id\": 5,\n        \"fullName\": \"Nora El Fassi\"\n      },\n      \"text\": \"Incident déclaré\"\n    },\n    {\n      \"id\": 4,\n      \"createdAt\": \"2026-11-23T09:46:00.026130Z\",\n      \"author\": {\n        \"id\": 4,\n        \"fullName\": \"Administration\"\n      },\n      \"text\": \"Affecté à Lina Berrada\"\n    },\n    {\n      \"id\": 5,\n      \"createdAt\": \"2026-11-23T09:46:00.375800Z\",\n      \"author\": {\n        \"id\": 3,\n        \"fullName\": \"Lina Berrada\"\n      },\n      \"text\": \"OPEN → IN_PROGRESS\"\n    },\n    {\n      \"id\": 6,\n      \"createdAt\": \"2026-11-23T09:46:00.413681Z\",\n      \"author\": {\n        \"id\": 3,\n        \"fullName\": \"Lina Berrada\"\n      },\n      \"text\": \"IN_PROGRESS → RESOLVED\"\n    }\n  ],\n  \"comments\": [\n    {\n      \"id\": 1,\n      \"createdAt\": \"2026-11-23T09:46:00.475690Z\",\n      \"author\": {\n        \"id\": 3,\n        \"fullName\": \"Lina Berrada\"\n      },\n      \"text\": \"Cordon de brassage remplacé. La liaison est stable sur les deux postes.\"\n    }\n  ]\n}"
+            }
           ]
         }
       ]
@@ -868,6 +903,39 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "Réponse locale · 401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 401,\n  \"message\": \"Authentification requise\"\n}"
+            }
           ]
         },
         {
@@ -901,6 +969,44 @@
                   "pm.test(\"Enveloppe d’erreur JSON\", () => { pm.expect(pm.response.json().status).to.equal(401); pm.expect(pm.response.json().message).to.be.a('string') });"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "Réponse locale · 401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{invalidToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 401,\n  \"message\": \"Authentification requise\"\n}"
             }
           ]
         },
@@ -937,6 +1043,41 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "Réponse locale · 403 Forbidden",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokenA}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "users"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 403,\n  \"message\": \"Accès interdit\"\n}"
+            }
           ]
         },
         {
@@ -971,6 +1112,41 @@
                   "pm.test(\"Enveloppe d’erreur JSON\", () => { pm.expect(pm.response.json().status).to.equal(403); pm.expect(pm.response.json().message).to.be.a('string') });"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "Réponse locale · 403 Forbidden",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokenA}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/incidents/{{incidentB}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "incidents",
+                    "{{incidentB}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 403,\n  \"message\": \"Accès interdit à cet incident\"\n}"
             }
           ]
         },
@@ -1020,6 +1196,55 @@
                   "pm.test(\"Enveloppe d’erreur JSON\", () => { pm.expect(pm.response.json().status).to.equal(403); pm.expect(pm.response.json().message).to.be.a('string') });"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "Réponse locale · 403 Forbidden",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokenTech}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/incidents/{{incidentB}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "incidents",
+                    "{{incidentB}}",
+                    "status"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 403,\n  \"message\": \"Accès interdit à cet incident\"\n}"
             }
           ]
         },
@@ -1099,6 +1324,49 @@
                   "pm.test(\"Enveloppe d’erreur JSON\", () => { pm.expect(pm.response.json().status).to.equal(401); pm.expect(pm.response.json().message).to.be.a('string') });"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "Réponse locale · 401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{emailB}}\",\n  \"password\": \"Atelier-2026!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 401,\n  \"message\": \"Identifiants incorrects ou compte désactivé\"\n}"
             }
           ]
         },
@@ -1213,6 +1481,49 @@
                 ]
               }
             }
+          ],
+          "response": [
+            {
+              "name": "Réponse locale · 409 Conflict",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Nora El Fassi\",\n  \"email\": \"{{emailA}}\",\n  \"password\": \"Atelier-2026!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 409,\n  \"message\": \"Adresse e-mail déjà utilisée\"\n}"
+            }
           ]
         },
         {
@@ -1260,6 +1571,53 @@
                   "pm.test(\"Champs identifiés\", () => { pm.expect(pm.response.json().fields).to.include.keys('title','description','priority') });"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "Réponse locale · 400 Bad Request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokenA}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/incidents",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "incidents"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"\",\n  \"description\": \"\",\n  \"category\": \"NETWORK\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 400,\n  \"message\": \"Données invalides\",\n  \"fields\": {\n    \"description\": \"must not be blank\",\n    \"priority\": \"must not be null\",\n    \"title\": \"must not be blank\"\n  }\n}"
             }
           ]
         },
@@ -1484,6 +1842,44 @@
                   "pm.test(\"Enveloppe d’erreur JSON\", () => { pm.expect(pm.response.json().status).to.equal(401); pm.expect(pm.response.json().message).to.be.a('string') });"
                 ]
               }
+            }
+          ],
+          "response": [
+            {
+              "name": "Réponse locale · 401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokenExpiry}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"status\": 401,\n  \"message\": \"Authentification requise\"\n}"
             }
           ]
         }
