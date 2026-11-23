@@ -1,0 +1,15 @@
+backend/target/
+backend/data/
+frontend/node_modules/
+frontend/dist/
+.env
+*.log
+.idea/
+.vscode/
+*.iml
+.DS_Store
+postman/results/
+docs/rapport/*.aux
+docs/rapport/*.log
+docs/rapport/*.out
+docs/rapport/*.toc
